@@ -3,6 +3,7 @@
   const status = document.getElementById('weeklyStatus');
   const list = document.getElementById('weeklyWinners');
   const source = 'https://www.nielsenkorea.co.kr/tv_terrestrial_day.asp?sub_menu=1_2&area=00';
+  const trustedSources = new Set([source, 'https://www.nielsenkorea.co.kr/ratings/']);
   // Confirmed official episode 1 links, matched by channel and program.
   const programReplays = {
     'kbs1:엄마가미쳤어요': {
@@ -35,7 +36,7 @@
       const start = parseDate(data.periodStart), end = parseDate(data.periodEnd);
       const now = new Date();
       const kstToday = new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
-      if (end - start !== 6 * 86400000 || start.getUTCDay() !== 1 || data.periodEnd >= kstToday || data.sourceUrl !== source ||
+      if (end - start !== 6 * 86400000 || start.getUTCDay() !== 1 || data.periodEnd >= kstToday || !trustedSources.has(data.sourceUrl) ||
           data.scope !== '전국 지상파 · 가구 시청률' || !Array.isArray(data.channelWinners) || !data.channelWinners.length ||
           data.channelWinners.some(w => !channels.has(w.channelId) || typeof w.program !== 'string' || !w.program.trim() ||
             typeof w.channel !== 'string' || !Number.isFinite(w.rating) || w.rating <= 0 || w.rating > 100)) throw Error('Invalid ranking');
